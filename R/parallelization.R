@@ -192,7 +192,7 @@ in_parallel <- function(.f, ...) {
     carrier::crate(
       !!substitute(.f),
       !!!list(...),
-      .parent_env = globalenv(),
+      .parent_env = !!globalenv(),
       .error_arg = ".f",
       .error_call = !!error_call
     ),
@@ -210,7 +210,7 @@ crate_fn <- function(.f, ..., .error_arg = ".f", .error_call = caller_env()) {
     carrier::crate(
       !!substitute(.f),
       !!!list(...),
-      .parent_env = globalenv(),
+      .parent_env = !!globalenv(),
       .error_arg = !!.error_arg,
       .error_call = !!.error_call
     ),

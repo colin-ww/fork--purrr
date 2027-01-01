@@ -24,6 +24,40 @@ test_that("Crated function environment is attached to search path", {
 
 # map -----------------------------------------------------------------------
 
+test_that("in_parallel() looks up `.f` in the calling environment (#1296)", {
+  local_bindings(fun = function(x) "global", .env = globalenv())
+
+  fun <- function(x) "local"
+  expect_equal(map_chr(1:2, in_parallel(fun)), c("local", "local"))
+
+  # including when it's the argument of a wrapper function
+  wrapper <- function(x, f) map_chr(x, in_parallel(f))
+  expect_equal(wrapper(1:2, \(x) "arg"), c("arg", "arg"))
+})
+
+test_that("in_parallel() injects from the calling environment (#1296)", {
+  local_bindings(param = "global", .env = globalenv())
+
+  param <- "local"
+  f <- function(x) x
+
+  # Not inside `expect_equal()`, which would itself process `!!`
+  out <- map_chr(1:2, in_parallel(\(x) f(!!param), f = f))
+  expect_equal(out, c("local", "local"))
+
+  out <- map_chr(1:2, in_parallel(~ !!param))
+  expect_equal(out, c("local", "local"))
+})
+
+test_that("in_parallel() doesn't capture the calling environment (#1296)", {
+  undeclared <- 1
+  fun <- function(x) undeclared
+  crate <- in_parallel(fun)
+
+  expect_identical(parent.env(environment(crate)), globalenv())
+  expect_error(crate(1), "undeclared")
+})
+
 test_that("preserves names", {
   out <- map(list(x = 1, y = 2), in_parallel(\(x) identity(x)))
   expect_equal(names(out), c("x", "y"))

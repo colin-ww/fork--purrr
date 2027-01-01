@@ -184,14 +184,19 @@
 #' mirai::mirai(crate(mtcars), crate = crate) |> mirai::collect_mirai()
 #'
 in_parallel <- function(.f, ...) {
+  error_call <- environment()
+
+  # Evaluate in the caller's frame, as that's where `crate()` looks up `.f` and
+  # anything injected into it with `!!` (#1296)
   inject(
     carrier::crate(
       !!substitute(.f),
       !!!list(...),
-      .parent_env = globalenv(),
+      .parent_env = !!globalenv(),
       .error_arg = ".f",
-      .error_call = environment()
-    )
+      .error_call = !!error_call
+    ),
+    env = caller_env()
   )
 }
 
@@ -205,9 +210,10 @@ crate_fn <- function(.f, ..., .error_arg = ".f", .error_call = caller_env()) {
     carrier::crate(
       !!substitute(.f),
       !!!list(...),
-      .parent_env = globalenv(),
-      .error_arg = .error_arg,
-      .error_call = .error_call
-    )
+      .parent_env = !!globalenv(),
+      .error_arg = !!.error_arg,
+      .error_call = !!.error_call
+    ),
+    env = caller_env()
   )
 }

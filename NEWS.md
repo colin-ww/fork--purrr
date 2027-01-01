@@ -1,5 +1,7 @@
 # purrr (development version)
 
+* `in_parallel()` now looks up `.f`, and any values injected into it with `!!`, in the environment it was called from. Previously, objects defined inside a function were not found, or a global object of the same name was silently used instead (@colin-ww, #1296).
+
 # purrr 1.3.0
 
 ## Lifecycle changes
